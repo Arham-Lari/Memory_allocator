@@ -33,3 +33,10 @@ void* MemoryPoll::allocated(size_t size){
     return result;
 
 }
+
+MemoryPoll::~MemoryPoll(){
+
+    if(start != nullptr){
+        munmap(start, capcity);
+    }
+}
