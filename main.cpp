@@ -1,36 +1,18 @@
-
 #include <iostream>
-#include <sys/mman.h>
-#include <unistd.h>
+#include "./memory_pool.h"
 
-int main() {
-    size_t size = 4096;
+int main(){
 
-    char* ptr = static_cast<char*>(
-        mmap(nullptr, size,
-             PROT_READ | PROT_WRITE,
-             MAP_PRIVATE | MAP_ANONYMOUS,
-             -1, 0)
-    );
+    MemoryPoll pool(1024);
 
-    if (ptr == MAP_FAILED) {
-        perror("mmap");
-        return 1;
-    }
+    int* data = static_cast<int*>(pool.allocated(2));
 
-    std::cout << "Virtual address: "
-              << static_cast<void*>(ptr) << '\n';
+    data[0] = 3;
+    data[1] = 5;
 
-    std::cout << "Before access. Press Enter...";
-    std::cin.get();
+    std::cout<<"data in 1 is"<<data[0]<<'\n';
+    std::cout<<"data in 2 is"<<data[1]<<'\n';
 
-    ptr[0] = 'A';
+    return 0;
 
-    std::cout << "After access: " << ptr[0] << '\n';
-
-    std::cout << "Press Enter to exit...";
-    std::cin.get();
-
-    munmap(ptr, size);
 }
-

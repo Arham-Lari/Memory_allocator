@@ -28,15 +28,30 @@ void* MemoryPoll::allocated(size_t size){
     }
 
     void* result = current;
-    current+=size;
+    current += size;
 
     return result;
 
 }
 
 MemoryPoll::~MemoryPoll(){
+    //deleting the memory allocation
 
     if(start != nullptr){
         munmap(start, capcity);
     }
+}
+
+void MemoryPoll::deallocate(void *ptr){
+
+    if(ptr == nullptr){
+       
+        return;
+    }
+
+    //store the data in block by minusing the extra data of the block
+    Block* block = reinterpret_cast<Block*>(static_cast<char*>(ptr) - sizeof(Block));
+
+    //added the free block to the freelist
+    block->next = freeList;
 }
