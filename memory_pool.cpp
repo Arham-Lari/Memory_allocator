@@ -19,3 +19,17 @@ MemoryPoll::MemoryPoll(std::size_t cap){
 
     current = start;
 }
+
+void* MemoryPoll::allocated(size_t size){
+    //this fuction will move the memory pointer to next empty space
+
+    if(size > capcity - (current - start)){
+        return nullptr;
+    }
+
+    void* result = current;
+    current+=size;
+
+    return result;
+
+}
