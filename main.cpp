@@ -5,13 +5,17 @@ int main(){
 
     MemoryPoll pool(1024);
 
-    int* data = static_cast<int*>(pool.allocated(2));
+    void* a = pool.allocated(40);
+    void* b = pool.allocated(100);
 
-    data[0] = 3;
-    data[1] = 5;
+    std::cout<<"address of b:"<<b<<"\n";
 
-    std::cout<<"data in 1 is"<<data[0]<<'\n';
-    std::cout<<"data in 2 is"<<data[1]<<'\n';
+    pool.deallocate(b);
+
+    void* d = pool.allocated(10);
+
+    std::cout<<"address of d:"<<d<<"\n";
+
 
     return 0;
 

@@ -22,13 +22,41 @@ MemoryPoll::MemoryPoll(std::size_t cap){
 
 void* MemoryPoll::allocated(size_t size){
     //this fuction will move the memory pointer to next empty space
+    //
+    //the code for searching the free space in memory_pool
+    
+    Block** prev = &freeList;
 
-    if(size > capcity - (current - start)){
+    while(*prev != nullptr){
+
+        Block* block = *prev;
+
+        if(block->size >= size){
+
+            *prev = block->next;
+            block->next = nullptr;
+
+            return block +1;
+
+        }
+
+    }
+
+
+    size_t total_size = sizeof(Block) + size;
+
+    if(total_size > capcity - (current - start)){
         return nullptr;
     }
 
-    void* result = current;
-    current += size;
+    Block* block = reinterpret_cast<Block*>(current);
+
+    block->size = size;
+    block->next = nullptr;
+
+    void* result = block + 1;
+
+    current += total_size;
 
     return result;
 
@@ -51,7 +79,7 @@ void MemoryPoll::deallocate(void *ptr){
 
     //store the data in block by minusing the extra data of the block
     Block* block = reinterpret_cast<Block*>(static_cast<char*>(ptr) - sizeof(Block));
-
-    //added the free block to the freelist
+//added the free block to the freelist
     block->next = freeList;
+    freeList = block;
 }
