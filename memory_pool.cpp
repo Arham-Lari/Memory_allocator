@@ -1,8 +1,11 @@
 #include "./memory_pool.h"
 #include <cstddef>
+#include <limits>
 #include <cstdio>
 #include <stdexcept>
 #include <sys/mman.h>
+
+constexpr size_t ALIGNMENT = alignof(std::max_align_t);
 
 MemoryPoll::MemoryPoll(std::size_t cap){
    
@@ -86,8 +89,20 @@ void MemoryPoll::deallocate(void *ptr){
     }
 
     //store the data in block by minusing the extra data of the block
-    Block* block = reinterpret_cast<Block*>(static_cast<char*>(ptr) -1);
+    Block* block = reinterpret_cast<Block*>(static_cast<char*>(ptr) - sizeof(Block));
 //added the free block to the freelist
     block->next = freeList;
     freeList = block;
 }
+
+size_t MemoryPoll::allinement(size_t size){
+
+    {
+        if (size > std::numeric_limits<size_t>::max() - (ALIGNMENT - 1)) {
+            throw std::bad_alloc();
+        }
+
+        return (size + ALIGNMENT - 1) & ~(ALIGNMENT - 1);
+    }
+}
+

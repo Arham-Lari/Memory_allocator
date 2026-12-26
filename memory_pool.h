@@ -7,6 +7,7 @@ class MemoryPoll{
 
         void* allocated(size_t size);
         void deallocate(void* ptr);
+        size_t allinement(size_t);
 
         ~MemoryPoll();
 
